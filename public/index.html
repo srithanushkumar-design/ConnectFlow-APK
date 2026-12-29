@@ -175,8 +175,22 @@ ${x.phone?`<button onclick="location.href='tel:${encodeURIComponent(x.phone)}'">
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function backup(){
-let blob=new Blob([JSON.stringify(leads,null,2)],{type:"application/json"});
-let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ConnectFlow-Backup.json";a.click();URL.revokeObjectURL(a.href);
+  try{
+    const blob=new Blob(
+      [JSON.stringify(leads,null,2)],
+      {type:"application/json"}
+    );
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download="ConnectFlow-Backup-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch(err){
+    alert("Backup failed: "+err.message);
+  }
 }
 function restore(e){
 let file=e.target.files[0];if(!file)return;
